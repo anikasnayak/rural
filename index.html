@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Rural Health Tracks at U.S. Medical Schools — MD &amp; DO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f4efe7;
+    --ink:#1d2418;
+    --paper:#fbf8f2;
+    --muted:#6a6a5d;
+    --line:#d9d2c2;
+    --md:#1e5a3a;
+    --md-soft:#dcebd9;
+    --do:#b8552b;
+    --do-soft:#f4dccb;
+    --land:#e8e0cc;
+    --land-stroke:#c8bfa9;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:'Inter Tight',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  body{min-height:100vh;display:flex;flex-direction:column}
+
+  header{
+    padding:22px 28px 18px;
+    border-bottom:1px solid var(--line);
+    background:var(--paper);
+    display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;
+  }
+  .brand h1{
+    font-family:'Fraunces',serif;font-weight:600;font-size:clamp(22px,2.6vw,34px);
+    margin:0;letter-spacing:-0.01em;line-height:1.05;
+  }
+  .brand h1 em{font-style:italic;font-weight:400;color:var(--md)}
+  .brand p{margin:4px 0 0;color:var(--muted);font-size:13px;max-width:62ch}
+
+  .stats{
+    display:flex;gap:18px;align-items:center;font-size:12px;color:var(--muted);
+    border-left:1px solid var(--line);padding-left:18px;
+  }
+  .stats b{font-family:'Fraunces',serif;font-weight:600;color:var(--ink);font-size:22px;display:block;line-height:1}
+
+  main{flex:1;display:grid;grid-template-columns:320px 1fr;min-height:0}
+  @media (max-width:900px){ main{grid-template-columns:1fr;grid-template-rows:auto 1fr} }
+
+  aside{
+    background:var(--paper);border-right:1px solid var(--line);
+    padding:20px 20px 0;display:flex;flex-direction:column;min-height:0;
+  }
+  aside h2{
+    font-family:'Fraunces',serif;font-weight:600;font-size:13px;
+    text-transform:uppercase;letter-spacing:0.14em;color:var(--muted);
+    margin:0 0 10px;
+  }
+
+  .legend{display:flex;gap:8px;margin-bottom:18px}
+  .chip{
+    flex:1;cursor:pointer;user-select:none;
+    border:1px solid var(--line);background:var(--paper);
+    border-radius:999px;padding:8px 12px;font-size:13px;font-weight:500;
+    display:flex;align-items:center;gap:8px;transition:all .15s ease;
+  }
+  .chip[data-active="true"]{border-color:var(--ink)}
+  .chip .dot{width:10px;height:10px;border-radius:50%;flex:0 0 auto}
+  .chip[data-type="MD"] .dot{background:var(--md)}
+  .chip[data-type="DO"] .dot{background:var(--do)}
+  .chip[data-active="true"][data-type="MD"]{background:var(--md-soft);border-color:var(--md);color:var(--md)}
+  .chip[data-active="true"][data-type="DO"]{background:var(--do-soft);border-color:var(--do);color:var(--do)}
+  .chip[data-active="false"]{opacity:.4}
+
+  select,input[type="text"]{
+    width:100%;font-family:inherit;font-size:14px;
+    padding:10px 12px;background:var(--paper);
+    border:1px solid var(--line);border-radius:8px;color:var(--ink);
+    appearance:none;-webkit-appearance:none;
+  }
+  select{
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6'><path d='M1 1l4 4 4-4' stroke='%231d2418' stroke-width='1.5' fill='none'/></svg>");
+    background-repeat:no-repeat;background-position:right 14px center;
+  }
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:0.12em;color:var(--muted);margin-bottom:6px}
+
+  .count{font-size:12px;color:var(--muted);margin:6px 0 12px;font-variant-numeric:tabular-nums}
+
+  .list{flex:1;overflow:auto;margin:0 -20px;padding:0 20px 20px;border-top:1px solid var(--line)}
+  .list-item{
+    padding:14px 0;border-bottom:1px solid var(--line);cursor:pointer;
+    display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start;
+    transition:background .12s;
+  }
+  .list-item:hover{background:rgba(0,0,0,0.02)}
+  .list-item.active{background:rgba(30,90,58,.06)}
+  .pin-tag{
+    width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-family:'Fraunces',serif;font-weight:600;font-size:11px;color:#fff;flex:0 0 auto;margin-top:2px
+  }
+  .pin-tag.MD{background:var(--md)}
+  .pin-tag.DO{background:var(--do)}
+  .list-item .nm{font-weight:600;font-size:14px;line-height:1.25}
+  .list-item .meta{font-size:12px;color:var(--muted);margin-top:3px;font-variant-numeric:tabular-nums}
+  .list-item .prog{font-size:12px;color:var(--ink);margin-top:5px;font-style:italic}
+
+  /* Map area */
+  .map-wrap{position:relative;min-height:0;display:flex;align-items:center;justify-content:center;padding:24px}
+  #map-svg{width:100%;height:100%;max-height:100%;display:block}
+  .state{fill:var(--land);stroke:var(--land-stroke);stroke-width:0.6;stroke-linejoin:round}
+  .pin{cursor:pointer}
+  .pin circle{transition:r .2s ease, stroke-width .15s ease, opacity .2s ease}
+  .pin:hover circle, .pin.active circle{stroke-width:3.5}
+  .pin.MD circle{fill:var(--md);stroke:#fbf8f2;stroke-width:2}
+  .pin.DO circle{fill:var(--do);stroke:#fbf8f2;stroke-width:2}
+  .pin.dim circle{opacity:0.15}
+
+  .popup{
+    position:absolute;pointer-events:auto;
+    background:var(--paper);border:1px solid var(--line);
+    border-radius:12px;box-shadow:0 18px 40px -18px rgba(0,0,0,.25);
+    padding:14px 16px;min-width:240px;max-width:300px;
+    font-size:13px;z-index:10;
+    transform:translate(-50%,calc(-100% - 14px));
+    opacity:0;visibility:hidden;transition:opacity .15s ease;
+  }
+  .popup.visible{opacity:1;visibility:visible}
+  .popup::after{
+    content:"";position:absolute;left:50%;bottom:-7px;transform:translateX(-50%) rotate(45deg);
+    width:12px;height:12px;background:var(--paper);border-right:1px solid var(--line);border-bottom:1px solid var(--line);
+  }
+  .popup .iw-type{display:inline-block;font-size:10px;letter-spacing:0.12em;text-transform:uppercase;font-weight:600;padding:3px 8px;border-radius:999px;margin-bottom:8px}
+  .popup .iw-type.MD{background:var(--md-soft);color:var(--md)}
+  .popup .iw-type.DO{background:var(--do-soft);color:var(--do)}
+  .popup .iw-name{font-family:'Fraunces',serif;font-weight:600;font-size:16px;line-height:1.2;margin:0 0 4px;padding-right:20px}
+  .popup .iw-loc{font-size:12px;color:var(--muted);margin-bottom:8px;font-variant-numeric:tabular-nums}
+  .popup .iw-prog{font-size:13px;line-height:1.45;color:var(--ink);margin-bottom:8px}
+  .popup a.iw-link{font-size:12px;color:var(--md);font-weight:600;text-decoration:none;border-bottom:1px solid var(--md);padding-bottom:1px}
+  .popup a.iw-link:hover{opacity:.7}
+  .popup .iw-close{position:absolute;top:8px;right:10px;background:none;border:none;font-size:20px;cursor:pointer;color:var(--muted);line-height:1;padding:0}
+
+  .loading{
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    color:var(--muted);font-size:14px;font-style:italic;
+  }
+
+  footer{
+    border-top:1px solid var(--line);background:var(--paper);
+    padding:10px 28px;font-size:11.5px;color:var(--muted);
+    display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap
+  }
+  footer a{color:var(--ink)}
+
+  .list::-webkit-scrollbar{width:8px}
+  .list::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>Rural Health Tracks &amp; Rotations <em>at U.S. Medical Schools</em></h1>
+    <p>Allopathic (MD) and osteopathic (DO) programs across the U.S. with formal rural medicine tracks, pathways, scholar programs, or required rural rotations for students. Pins placed by campus ZIP code.</p>
+  </div>
+  <div class="stats">
+    <div><b id="stat-total">—</b>schools</div>
+    <div><b id="stat-md">—</b>MD</div>
+    <div><b id="stat-do">—</b>DO</div>
+  </div>
+</header>
+
+<main>
+  <aside>
+    <h2>Filter</h2>
+
+    <div class="legend" role="group" aria-label="Toggle school type">
+      <button class="chip" data-type="MD" data-active="true" onclick="toggleType('MD')"><span class="dot"></span>MD (Allopathic)</button>
+      <button class="chip" data-type="DO" data-active="true" onclick="toggleType('DO')"><span class="dot"></span>DO (Osteopathic)</button>
+    </div>
+
+    <div class="field">
+      <label for="state-select">State</label>
+      <select id="state-select" onchange="applyFilters()">
+        <option value="ALL">All states</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="search-box">Search</label>
+      <input id="search-box" type="text" placeholder="School, program, or ZIP…" oninput="applyFilters()">
+    </div>
+
+    <div class="count" id="visible-count"></div>
+
+    <div class="list" id="school-list"></div>
+  </aside>
+
+  <div class="map-wrap">
+    <div class="loading" id="map-loading">Loading map…</div>
+    <svg id="map-svg" viewBox="0 0 975 610" preserveAspectRatio="xMidYMid meet"></svg>
+    <div class="popup" id="popup" role="dialog"></div>
+  </div>
+</main>
+
+<footer>
+  <div>Data compiled from public web sources (school websites, AAFP, NRHA policy briefs, Rural Health Information Hub, Rural Medical Training Collaborative). Verify directly with each school — programs change.</div>
+  <div>Map: <a href="https://github.com/topojson/us-atlas" target="_blank" rel="noopener">us-atlas</a> · D3.js</div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
+<script>
+/* =========================================================
+   DATA: U.S. medical schools with rural tracks / rotations
+   Compiled from public sources. Pins placed by campus ZIP.
+   ========================================================= */
+const SCHOOLS = [
+  // ----- ALLOPATHIC (MD) -----
+  {name:"University of Alabama Heersink (Tuscaloosa)", type:"MD", state:"AL", city:"Tuscaloosa", zip:"35487", lat:33.2098, lng:-87.5692, program:"Rural Medical Scholars Program — 5-year MD with rural focus", url:"https://www.uab.edu/medicine/tuscaloosa/"},
+  {name:"UAB Heersink School of Medicine — Huntsville", type:"MD", state:"AL", city:"Huntsville", zip:"35801", lat:34.7304, lng:-86.5861, program:"Rural Medicine Program (RMP) with Auburn pre-matriculation year", url:"https://www.uab.edu/medicine/home/education/md-program/rural-medicine/rural-medicine-program"},
+  {name:"University of Arizona College of Medicine — Tucson", type:"MD", state:"AZ", city:"Tucson", zip:"85724", lat:32.2319, lng:-110.9501, program:"Rural Health Professions Program (RHPP)", url:"https://medicine.arizona.edu/"},
+  {name:"UC Davis School of Medicine", type:"MD", state:"CA", city:"Sacramento", zip:"95817", lat:38.5544, lng:-121.4571, program:"Rural-PRIME — 5-year program for rural California", url:"https://health.ucdavis.edu/medschool/admissions/programs/rural-prime/"},
+  {name:"UC San Francisco School of Medicine", type:"MD", state:"CA", city:"San Francisco", zip:"94143", lat:37.7631, lng:-122.4576, program:"PRIME-US: Program in Medical Education for the Urban Underserved (rural option via San Joaquin)", url:"https://meded.ucsf.edu/md-program"},
+  {name:"University of Colorado Anschutz", type:"MD", state:"CO", city:"Aurora", zip:"80045", lat:39.7437, lng:-104.8392, program:"Rural Program — longitudinal integrated clerkships in rural CO", url:"https://medschool.cuanschutz.edu/education/current-students/curriculum/tracks/rural-program"},
+  {name:"Florida State University College of Medicine", type:"MD", state:"FL", city:"Tallahassee", zip:"32306", lat:30.4423, lng:-84.2987, program:"Rural-focused regional campus model & rural rotations", url:"https://med.fsu.edu/"},
+  {name:"Mercer University School of Medicine", type:"MD", state:"GA", city:"Macon", zip:"31207", lat:32.8328, lng:-83.6494, program:"Primary Care Accelerated Track (ACT) — 3-year for rural Georgia", url:"https://medicine.mercer.edu/"},
+  {name:"University of Iowa Carver College of Medicine", type:"MD", state:"IA", city:"Iowa City", zip:"52242", lat:41.6611, lng:-91.5302, program:"Rural Iowa Scholars Program", url:"https://medicine.uiowa.edu/md/"},
+  {name:"University of Illinois College of Medicine Rockford", type:"MD", state:"IL", city:"Rockford", zip:"61107", lat:42.2543, lng:-89.0608, program:"Rural Medical Education Program (RMED) — 4-year add-on curriculum", url:"https://rockford.medicine.uic.edu/education/md/scholarly-concentration-programs/rural-medical-education-program/"},
+  {name:"Indiana University School of Medicine — Terre Haute", type:"MD", state:"IN", city:"Terre Haute", zip:"47802", lat:39.4666, lng:-87.4138, program:"Rural Medical Education Program (RMEP) — full 4-year rural track", url:"https://medicine.iu.edu/terre-haute/md"},
+  {name:"University of Kansas — Salina campus", type:"MD", state:"KS", city:"Salina", zip:"67401", lat:38.8403, lng:-97.6114, program:"Salina campus rural model & Smoky Hill Family Medicine", url:"https://www.kumc.edu/school-of-medicine.html"},
+  {name:"University of Kentucky College of Medicine", type:"MD", state:"KY", city:"Lexington", zip:"40536", lat:38.0319, lng:-84.5093, program:"Rural Physician Leadership Program (RPLP) — Morehead campus", url:"https://med.uky.edu/rplp"},
+  {name:"University of Louisville (Trover Campus)", type:"MD", state:"KY", city:"Madisonville", zip:"42431", lat:37.3284, lng:-87.4986, program:"Trover Rural Track — 2-year clinical immersion in Madisonville", url:"https://louisville.edu/medicine/"},
+  {name:"LSU School of Medicine — Shreveport", type:"MD", state:"LA", city:"Shreveport", zip:"71103", lat:32.4825, lng:-93.7531, program:"Rural Scholars Track", url:"https://www.medschool.lsuhsc.edu/"},
+  {name:"Tufts University School of Medicine — Maine Track", type:"MD", state:"ME", city:"Portland", zip:"04102", lat:43.6589, lng:-70.2568, program:"Maine Track — partnership with MaineHealth, longitudinal rural integrated clerkship", url:"https://medicine.tufts.edu/education/md-programs/maine-track"},
+  {name:"UMass Chan Medical School", type:"MD", state:"MA", city:"Worcester", zip:"01655", lat:42.2810, lng:-71.7990, program:"Rural Health Scholars Pathway & PURCH regional campus", url:"https://www.umassmed.edu/"},
+  {name:"Michigan State University CHM — Upper Peninsula", type:"MD", state:"MI", city:"Marquette", zip:"49855", lat:46.5474, lng:-87.3956, program:"Upper Peninsula Region — full clinical training in rural UP", url:"https://chm.msu.edu/our-campuses/up"},
+  {name:"Central Michigan University College of Medicine", type:"MD", state:"MI", city:"Mount Pleasant", zip:"48859", lat:43.5946, lng:-84.7733, program:"Rural & medically underserved mission with regional clerkships", url:"https://www.cmich.edu/colleges/cmed"},
+  {name:"University of Minnesota Medical School — Duluth", type:"MD", state:"MN", city:"Duluth", zip:"55812", lat:46.8166, lng:-92.0903, program:"2-year rural-focused campus; #1 in U.S. for rural family medicine graduates", url:"https://med.umn.edu/duluth"},
+  {name:"University of Minnesota — RPAP", type:"MD", state:"MN", city:"Minneapolis", zip:"55455", lat:44.9740, lng:-93.2277, program:"Rural Physician Associate Program — 9-month rural preceptorship since 1971", url:"https://med.umn.edu/rpap"},
+  {name:"University of Minnesota — CentraCare Regional Campus", type:"MD", state:"MN", city:"St. Cloud", zip:"56303", lat:45.5579, lng:-94.1632, program:"Regional campus for rural/regional medicine, all 4 years", url:"https://med.umn.edu/CentraCare-Regional-Campus"},
+  {name:"Mayo Clinic Alix School of Medicine", type:"MD", state:"MN", city:"Rochester", zip:"55905", lat:44.0225, lng:-92.4658, program:"Required rural rotations through Mayo Clinic Health System", url:"https://college.mayo.edu/academics/mayo-clinic-alix-school-of-medicine/"},
+  {name:"University of Missouri School of Medicine", type:"MD", state:"MO", city:"Columbia", zip:"65212", lat:38.9404, lng:-92.3257, program:"Rural Scholars Program & Springfield Clinical Campus", url:"https://medicine.missouri.edu/"},
+  {name:"University of Nebraska Medical Center", type:"MD", state:"NE", city:"Omaha", zip:"68198", lat:41.2547, lng:-95.9787, program:"Rural Health Opportunities Program (RHOP) & Kearney Health Education", url:"https://www.unmc.edu/com/"},
+  {name:"Geisel School of Medicine at Dartmouth", type:"MD", state:"NH", city:"Hanover", zip:"03755", lat:43.7016, lng:-72.2895, program:"Rural Health Scholars Program & Dartmouth-Hitchcock rural rotations", url:"https://geiselmed.dartmouth.edu/"},
+  {name:"University of New Mexico School of Medicine", type:"MD", state:"NM", city:"Albuquerque", zip:"87131", lat:35.0844, lng:-106.6504, program:"Rural & Underserved Track; BA/MD program with rural focus", url:"https://hsc.unm.edu/medicine/"},
+  {name:"SUNY Upstate Medical University", type:"MD", state:"NY", city:"Syracuse", zip:"13210", lat:43.0436, lng:-76.1442, program:"Rural Medical Education Program (RMED) — 36-week rural clerkship", url:"https://www.upstate.edu/com/"},
+  {name:"University of North Dakota SMHS", type:"MD", state:"ND", city:"Grand Forks", zip:"58202", lat:47.9219, lng:-97.0763, program:"ROME — Rural Opportunities in Medical Education (7-month immersion)", url:"https://med.und.edu/"},
+  {name:"NEOMED — Northeast Ohio Medical University", type:"MD", state:"OH", city:"Rootstown", zip:"44272", lat:41.1672, lng:-81.2459, program:"Rural Medical Education Pathway", url:"https://www.neomed.edu/"},
+  {name:"University of Oklahoma College of Medicine", type:"MD", state:"OK", city:"Oklahoma City", zip:"73104", lat:35.4869, lng:-97.6212, program:"Rural Medical Education / OU-TU School of Community Medicine", url:"https://medicine.ouhsc.edu/"},
+  {name:"Penn State College of Medicine", type:"MD", state:"PA", city:"Hershey", zip:"17033", lat:40.2627, lng:-76.6753, program:"Rural Health Scholars Pathway — 4-year longitudinal", url:"https://med.psu.edu/"},
+  {name:"Thomas Jefferson — Sidney Kimmel Medical College", type:"MD", state:"PA", city:"Philadelphia", zip:"19107", lat:39.9491, lng:-75.1591, program:"Physician Shortage Area Program (PSAP) — since 1974", url:"https://www.jefferson.edu/academics/colleges-schools-institutes/sidney-kimmel-medical-college.html"},
+  {name:"University of South Carolina School of Medicine", type:"MD", state:"SC", city:"Columbia", zip:"29209", lat:33.9939, lng:-81.0263, program:"Rural Medicine Scholars; required rural rotations", url:"https://sc.edu/study/colleges_schools/medicine/"},
+  {name:"University of South Dakota Sanford SOM", type:"MD", state:"SD", city:"Sioux Falls", zip:"57105", lat:43.5447, lng:-96.7311, program:"FARM — Frontier and Rural Medicine 9-month rural immersion", url:"https://www.usd.edu/Health-Sciences/Sanford-School-of-Medicine"},
+  {name:"East Tennessee State University — Quillen", type:"MD", state:"TN", city:"Johnson City", zip:"37614", lat:36.3009, lng:-82.3697, program:"Rural Primary Care Track (RPCT) — Appalachian rural focus", url:"https://www.etsu.edu/com/"},
+  {name:"University of Tennessee Health Science Center", type:"MD", state:"TN", city:"Memphis", zip:"38163", lat:35.1407, lng:-90.0337, program:"Rural & community health rotations across TN campuses", url:"https://www.uthsc.edu/medicine/"},
+  {name:"Texas A&M School of Medicine", type:"MD", state:"TX", city:"Bryan", zip:"77807", lat:30.6280, lng:-96.3344, program:"Rural Medicine Distinction; longitudinal rural curriculum", url:"https://medicine.tamu.edu/"},
+  {name:"Texas Tech University HSC SOM — Lubbock", type:"MD", state:"TX", city:"Lubbock", zip:"79430", lat:33.5915, lng:-101.8869, program:"Family Medicine Accelerated Track (F-MAT) & rural West Texas focus", url:"https://www.ttuhsc.edu/medicine/"},
+  {name:"University of Vermont Larner College of Medicine", type:"MD", state:"VT", city:"Burlington", zip:"05405", lat:44.4759, lng:-73.1989, program:"Rural Health Scholars / Rural Medicine Track", url:"https://www.med.uvm.edu/"},
+  {name:"Virginia Tech Carilion School of Medicine", type:"MD", state:"VA", city:"Roanoke", zip:"24016", lat:37.2733, lng:-79.9352, program:"Rural & Appalachian rotations via Carilion Clinic", url:"https://medicine.vtc.vt.edu/"},
+  {name:"Virginia Commonwealth University SOM", type:"MD", state:"VA", city:"Richmond", zip:"23298", lat:37.5403, lng:-77.4316, program:"I2CRP — International/Inner-city/Rural Preceptorship Program", url:"https://medschool.vcu.edu/"},
+  {name:"Eastern Virginia Medical School", type:"MD", state:"VA", city:"Norfolk", zip:"23501", lat:36.8584, lng:-76.3019, program:"Rural Health club & Eastern Shore community rotations", url:"https://www.evms.edu/"},
+  {name:"University of Washington — WWAMI Program", type:"MD", state:"WA", city:"Seattle", zip:"98195", lat:47.6510, lng:-122.3076, program:"WWAMI — distributed campuses + TRUST (Targeted Rural & Underserved Track) across WA/WY/AK/MT/ID", url:"https://www.uwmedicine.org/education/md-program/wwami"},
+  {name:"University of Wisconsin School of Medicine & Public Health", type:"MD", state:"WI", city:"Madison", zip:"53705", lat:43.0773, lng:-89.4126, program:"Wisconsin Academy for Rural Medicine (WARM)", url:"https://www.med.wisc.edu/"},
+  {name:"Marshall University — Joan C. Edwards SOM", type:"MD", state:"WV", city:"Huntington", zip:"25701", lat:38.4234, lng:-82.4316, program:"7-year BS/MD with rural mission; Appalachian rural rotations", url:"https://jcesom.marshall.edu/"},
+  {name:"West Virginia University School of Medicine", type:"MD", state:"WV", city:"Morgantown", zip:"26506", lat:39.6520, lng:-79.9559, program:"Rural Track & longitudinal rural rotations statewide", url:"https://medicine.hsc.wvu.edu/"},
+
+  // ----- OSTEOPATHIC (DO) -----
+  {name:"VCOM-Auburn", type:"DO", state:"AL", city:"Auburn", zip:"36832", lat:32.6037, lng:-85.4779, program:"Rural & medically underserved Appalachia focus", url:"https://www.vcom.edu/auburn"},
+  {name:"Alabama College of Osteopathic Medicine", type:"DO", state:"AL", city:"Dothan", zip:"36303", lat:31.2232, lng:-85.3905, program:"Rural primary care emphasis in southeast Alabama", url:"https://www.acom.edu/"},
+  {name:"Arkansas College of Osteopathic Medicine", type:"DO", state:"AR", city:"Fort Smith", zip:"72916", lat:35.3859, lng:-94.3985, program:"Rural & underserved Arkansas/Oklahoma River Valley focus", url:"https://arcomedu.org/"},
+  {name:"A.T. Still University SOMA — Mesa", type:"DO", state:"AZ", city:"Mesa", zip:"85206", lat:33.4147, lng:-111.9219, program:"1+3 model — Years 2-4 at Community Health Center sites (many rural)", url:"https://www.atsu.edu/school-of-osteopathic-medicine-in-arizona"},
+  {name:"Rocky Vista University COM — Parker", type:"DO", state:"CO", city:"Parker", zip:"80134", lat:39.5483, lng:-104.9622, program:"Rural & Wilderness Medicine Track", url:"https://www.rvu.edu/doctor-of-osteopathic-medicine/"},
+  {name:"NSU Kiran C. Patel COM", type:"DO", state:"FL", city:"Davie", zip:"33328", lat:26.0717, lng:-80.2389, program:"Required 3-month rotation in rural or urban medically underserved setting", url:"https://osteopathic.nova.edu/"},
+  {name:"Lake Erie COM — Bradenton campus", type:"DO", state:"FL", city:"Bradenton", zip:"34211", lat:27.4989, lng:-82.5746, program:"Primary care emphasis; rural Florida rotations", url:"https://lecom.edu/academics/college-of-osteopathic-medicine/"},
+  {name:"Idaho College of Osteopathic Medicine (ICOM)", type:"DO", state:"ID", city:"Meridian", zip:"83642", lat:43.5994, lng:-116.2034, program:"Mountain West rural & underserved mission", url:"https://www.icom.edu/"},
+  {name:"Marian University COM", type:"DO", state:"IN", city:"Indianapolis", zip:"46222", lat:39.8525, lng:-86.1929, program:"Rural & underserved Indiana focus", url:"https://www.marian.edu/osteopathic-medical-school"},
+  {name:"Des Moines University COM (DMU-COM)", type:"DO", state:"IA", city:"Des Moines", zip:"50312", lat:41.6047, lng:-93.7159, program:"Global Health & Rural/Underserved Track with scholarships", url:"https://www.dmu.edu/academics/doctor-of-osteopathic-medicine/"},
+  {name:"University of Pikeville — KYCOM", type:"DO", state:"KY", city:"Pikeville", zip:"41501", lat:37.4747, lng:-82.5293, program:"Mission-focused on rural Appalachia; coal-tax tuition reduction for primary care", url:"https://www.upike.edu/kentucky-college-of-osteopathic-medicine/"},
+  {name:"VCOM-Louisiana", type:"DO", state:"LA", city:"Monroe", zip:"71203", lat:32.5093, lng:-92.1193, program:"Rural & medically underserved Mississippi Delta focus", url:"https://www.vcom.edu/louisiana"},
+  {name:"A.T. Still University — Kirksville COM (KCOM)", type:"DO", state:"MO", city:"Kirksville", zip:"63501", lat:40.1937, lng:-92.5832, program:"Founding DO school; rural/community health rotation network", url:"https://www.atsu.edu/kirksville-college-of-osteopathic-medicine"},
+  {name:"Kansas City University (KCU)", type:"DO", state:"MO", city:"Kansas City", zip:"64106", lat:39.1010, lng:-94.5616, program:"Rural & community medicine rotations across Plains states", url:"https://www.kansascity.edu/"},
+  {name:"William Carey University COM", type:"DO", state:"MS", city:"Hattiesburg", zip:"39401", lat:31.3344, lng:-89.3445, program:"Rural Mississippi & Gulf South primary care mission", url:"https://wmcarey.edu/osteopathic-medicine"},
+  {name:"Montana College of Osteopathic Medicine", type:"DO", state:"MT", city:"Billings", zip:"59102", lat:45.7843, lng:-108.5008, program:"Rural Mountain West & frontier medicine training", url:"https://www.rvu.edu/montana-college-of-osteopathic-medicine/"},
+  {name:"Campbell University COM", type:"DO", state:"NC", city:"Buies Creek", zip:"27506", lat:35.4084, lng:-78.7368, program:"Rural & underserved North Carolina focus", url:"https://medicine.campbell.edu/"},
+  {name:"Burrell College of Osteopathic Medicine", type:"DO", state:"NM", city:"Las Cruces", zip:"88001", lat:32.2810, lng:-106.7480, program:"Border-rural Southwest focus", url:"https://bcomnm.org/"},
+  {name:"Touro University Nevada COM", type:"DO", state:"NV", city:"Henderson", zip:"89014", lat:36.0395, lng:-115.0301, program:"Rural Nevada rotations and underserved tracks", url:"https://tun.touro.edu/programs/college-of-osteopathic-medicine/"},
+  {name:"Ohio University Heritage COM", type:"DO", state:"OH", city:"Athens", zip:"45701", lat:39.3217, lng:-82.1013, program:"Rural & Urban Scholars Pathway; Appalachian Ohio mission", url:"https://www.ohio.edu/medicine"},
+  {name:"OSU College of Osteopathic Medicine — Tulsa", type:"DO", state:"OK", city:"Tulsa", zip:"74107", lat:36.1483, lng:-95.9694, program:"Rural Medical Track — clinical core in rural OK communities", url:"https://medicine.okstate.edu/com/admissions/rural-medical-track.html"},
+  {name:"OSU COM at the Cherokee Nation", type:"DO", state:"OK", city:"Tahlequah", zip:"74464", lat:35.9151, lng:-94.9690, program:"First tribally-affiliated medical school; rural & tribal pipeline", url:"https://medicine.okstate.edu/com-cn/"},
+  {name:"Lake Erie College of Osteopathic Medicine", type:"DO", state:"PA", city:"Erie", zip:"16509", lat:42.0998, lng:-80.0717, program:"Multiple curricular tracks; rural Pennsylvania rotations", url:"https://lecom.edu/"},
+  {name:"VCOM-Carolinas", type:"DO", state:"SC", city:"Spartanburg", zip:"29303", lat:34.9495, lng:-81.9320, program:"Rural Appalachia & Carolinas underserved mission", url:"https://www.vcom.edu/carolinas"},
+  {name:"Lincoln Memorial — DeBusk COM", type:"DO", state:"TN", city:"Harrogate", zip:"37752", lat:36.6029, lng:-83.6664, program:"Appalachian rural-focused training in TN/KY/VA tri-state", url:"https://www.lmunet.edu/dcom/"},
+  {name:"University of North Texas HSC — TCOM", type:"DO", state:"TX", city:"Fort Worth", zip:"76107", lat:32.7592, lng:-97.3079, program:"Rural Osteopathic Medical Education (ROME) Track", url:"https://www.unthsc.edu/texas-college-of-osteopathic-medicine/"},
+  {name:"VCOM-Virginia", type:"DO", state:"VA", city:"Blacksburg", zip:"24060", lat:37.2186, lng:-80.4193, program:"Appalachian & rural underserved focus; ARMS rural rotations", url:"https://www.vcom.edu/virginia"},
+  {name:"Liberty University COM", type:"DO", state:"VA", city:"Lynchburg", zip:"24502", lat:37.3536, lng:-79.1660, program:"Rural Appalachian rotation track", url:"https://www.liberty.edu/osteopathic-medicine/"},
+  {name:"Pacific Northwest University COM", type:"DO", state:"WA", city:"Yakima", zip:"98901", lat:46.5984, lng:-120.5078, program:"Rural & medically underserved Pacific Northwest focus", url:"https://www.pnwu.edu/"},
+  {name:"West Virginia School of Osteopathic Medicine (WVSOM)", type:"DO", state:"WV", city:"Lewisburg", zip:"24901", lat:37.7919, lng:-80.4359, program:"Statewide Campus rural Appalachian model; top rural DO producer", url:"https://www.wvsom.edu/"},
+];
+
+const STATE_ABBR_TO_NAME = {AL:"Alabama",AK:"Alaska",AZ:"Arizona",AR:"Arkansas",CA:"California",CO:"Colorado",CT:"Connecticut",DE:"Delaware",FL:"Florida",GA:"Georgia",HI:"Hawaii",ID:"Idaho",IL:"Illinois",IN:"Indiana",IA:"Iowa",KS:"Kansas",KY:"Kentucky",LA:"Louisiana",ME:"Maine",MD:"Maryland",MA:"Massachusetts",MI:"Michigan",MN:"Minnesota",MS:"Mississippi",MO:"Missouri",MT:"Montana",NE:"Nebraska",NV:"Nevada",NH:"New Hampshire",NJ:"New Jersey",NM:"New Mexico",NY:"New York",NC:"North Carolina",ND:"North Dakota",OH:"Ohio",OK:"Oklahoma",OR:"Oregon",PA:"Pennsylvania",RI:"Rhode Island",SC:"South Carolina",SD:"South Dakota",TN:"Tennessee",TX:"Texas",UT:"Utah",VT:"Vermont",VA:"Virginia",WA:"Washington",WV:"West Virginia",WI:"Wisconsin",WY:"Wyoming"};
+
+/* ---------------- State ---------------- */
+let activeTypes = new Set(["MD","DO"]);
+let projection = null;
+let activeSchool = null;
+
+function toggleType(t){
+  if(activeTypes.has(t)) activeTypes.delete(t); else activeTypes.add(t);
+  document.querySelectorAll(".chip").forEach(c=>{
+    c.dataset.active = activeTypes.has(c.dataset.type) ? "true" : "false";
+  });
+  applyFilters();
+}
+
+function buildStateOptions(){
+  const sel = document.getElementById("state-select");
+  const states = [...new Set(SCHOOLS.map(s=>s.state))].sort((a,b)=>STATE_ABBR_TO_NAME[a].localeCompare(STATE_ABBR_TO_NAME[b]));
+  states.forEach(st=>{
+    const opt = document.createElement("option");
+    opt.value = st;
+    opt.textContent = STATE_ABBR_TO_NAME[st];
+    sel.appendChild(opt);
+  });
+}
+
+function getFiltered(){
+  const stateVal = document.getElementById("state-select").value;
+  const search = (document.getElementById("search-box").value || "").toLowerCase().trim();
+  return SCHOOLS.filter(s=>{
+    if(!activeTypes.has(s.type)) return false;
+    if(stateVal !== "ALL" && s.state !== stateVal) return false;
+    if(search){
+      const hay = (s.name + " " + s.program + " " + s.city + " " + s.zip + " " + STATE_ABBR_TO_NAME[s.state]).toLowerCase();
+      if(!hay.includes(search)) return false;
+    }
+    return true;
+  });
+}
+
+function applyFilters(){
+  const filtered = getFiltered();
+  renderList(filtered);
+  renderPins(filtered);
+  document.getElementById("visible-count").textContent =
+    `${filtered.length} program${filtered.length===1?"":"s"} visible`;
+  hidePopup();
+}
+
+function renderList(items){
+  const list = document.getElementById("school-list");
+  list.innerHTML = "";
+  if(items.length === 0){
+    list.innerHTML = `<div style="color:var(--muted);font-size:13px;padding:18px 0">No programs match these filters.</div>`;
+    return;
+  }
+  items.sort((a,b)=>a.name.localeCompare(b.name));
+  items.forEach((s)=>{
+    const el = document.createElement("div");
+    el.className = "list-item";
+    if(activeSchool === s) el.classList.add("active");
+    el.innerHTML = `
+      <div class="pin-tag ${s.type}">${s.type}</div>
+      <div>
+        <div class="nm">${s.name}</div>
+        <div class="meta">${s.city}, ${s.state} · ${s.zip}</div>
+        <div class="prog">${s.program}</div>
+      </div>`;
+    el.addEventListener("click",()=>focusSchool(s));
+    list.appendChild(el);
+  });
+}
+
+function focusSchool(s){
+  activeSchool = s;
+  showPopup(s);
+  renderList(getFiltered());
+  d3.selectAll(".pin").classed("active", d => d === s);
+}
+
+function showPopup(s){
+  if(!projection) return;
+  const coords = projection([s.lng, s.lat]);
+  if(!coords) return;
+
+  const popup = document.getElementById("popup");
+  popup.innerHTML = `
+    <button class="iw-close" onclick="hidePopup()" aria-label="Close">×</button>
+    <span class="iw-type ${s.type}">${s.type === "MD" ? "Allopathic · MD" : "Osteopathic · DO"}</span>
+    <div class="iw-name">${s.name}</div>
+    <div class="iw-loc">${s.city}, ${STATE_ABBR_TO_NAME[s.state]} · ZIP ${s.zip}</div>
+    <div class="iw-prog">${s.program}</div>
+    <a class="iw-link" href="${s.url}" target="_blank" rel="noopener">School website →</a>`;
+
+  const svg = document.getElementById("map-svg");
+  const svgRect = svg.getBoundingClientRect();
+  const wrapRect = svg.parentElement.getBoundingClientRect();
+
+  // Map SVG userspace (975 wide) to displayed pixels
+  const vbScaleX = svgRect.width / 975;
+  const vbScaleY = svgRect.height / 610;
+  const px = (svgRect.left - wrapRect.left) + coords[0] * vbScaleX;
+  const py = (svgRect.top  - wrapRect.top ) + coords[1] * vbScaleY;
+
+  popup.style.left = px + "px";
+  popup.style.top  = py + "px";
+  popup.classList.add("visible");
+}
+
+function hidePopup(){
+  document.getElementById("popup").classList.remove("visible");
+  activeSchool = null;
+  d3.selectAll(".pin").classed("active", false);
+  d3.selectAll(".list-item").classed("active", false);
+}
+
+function renderPins(items){
+  const svg = d3.select("#map-svg");
+  const layer = svg.select("#pin-layer");
+  const set = new Set(items);
+
+  const sel = layer.selectAll("g.pin").data(SCHOOLS, d => d.name);
+
+  const enter = sel.enter().append("g")
+    .attr("class", d => "pin " + d.type)
+    .attr("transform", d => {
+      const c = projection([d.lng, d.lat]);
+      return c ? `translate(${c[0]},${c[1]})` : "translate(-100,-100)";
+    })
+    .on("click", (event, d) => {
+      event.stopPropagation();
+      focusSchool(d);
+    });
+
+  enter.append("circle").attr("r", 0).attr("stroke", "#fbf8f2");
+
+  const merged = enter.merge(sel);
+  merged.classed("dim", d => !set.has(d));
+  merged.select("circle")
+    .transition().duration(250)
+    .attr("r", d => set.has(d) ? 6.5 : 4);
+}
+
+function updateStats(){
+  document.getElementById("stat-total").textContent = SCHOOLS.length;
+  document.getElementById("stat-md").textContent = SCHOOLS.filter(s=>s.type==="MD").length;
+  document.getElementById("stat-do").textContent = SCHOOLS.filter(s=>s.type==="DO").length;
+}
+
+/* ---------------- Draw the US map ---------------- */
+async function drawMap(){
+  const svg = d3.select("#map-svg");
+
+  try {
+    const us = await d3.json("https://cdn.jsdelivr.net/npm/us-atlas@3/states-10m.json");
+    const statesFC = topojson.feature(us, us.objects.states);
+    const statesMesh = topojson.mesh(us, us.objects.states, (a,b)=>a!==b);
+    const nationMesh = topojson.mesh(us, us.objects.states, (a,b)=>a===b);
+
+    // us-atlas is pre-projected as Albers USA fit to 975 x 610
+    const pathGen = d3.geoPath();
+    // Matching projection for plotting lat/lng → x/y
+    projection = d3.geoAlbersUsa().scale(1300).translate([487.5, 305]);
+
+    // State fills
+    svg.append("g").attr("id","states-layer")
+      .selectAll("path")
+      .data(statesFC.features)
+      .enter().append("path")
+      .attr("class","state")
+      .attr("d", pathGen);
+
+    // Internal borders
+    svg.append("path")
+      .attr("d", pathGen(statesMesh))
+      .attr("fill","none")
+      .attr("stroke","#c8bfa9")
+      .attr("stroke-width", 0.6)
+      .attr("stroke-linejoin","round")
+      .attr("pointer-events","none");
+
+    // National outline
+    svg.append("path")
+      .attr("d", pathGen(nationMesh))
+      .attr("fill","none")
+      .attr("stroke","#7a7363")
+      .attr("stroke-width", 1)
+      .attr("stroke-linejoin","round")
+      .attr("pointer-events","none");
+
+    // Pin layer (on top)
+    svg.append("g").attr("id","pin-layer");
+
+    // Click empty map -> close popup
+    svg.on("click", () => hidePopup());
+
+    document.getElementById("map-loading").style.display = "none";
+    applyFilters();
+  } catch(err){
+    console.error(err);
+    document.getElementById("map-loading").textContent = "Couldn't load map data. Check your internet connection.";
+  }
+}
+
+function repositionPopup(){
+  if(activeSchool && document.getElementById("popup").classList.contains("visible")){
+    showPopup(activeSchool);
+  }
+}
+window.addEventListener("resize", repositionPopup);
+
+/* ---------------- Init ---------------- */
+buildStateOptions();
+updateStats();
+drawMap();
+</script>
+</body>
+</html>
